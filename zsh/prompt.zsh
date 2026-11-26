@@ -14,17 +14,11 @@ git_branch() {
 }
 
 git_dirty() {
-  if $(! $git status -s &> /dev/null)
-  then
-    echo ""
-  else
-    if [[ $($git status --porcelain) == "" ]]
-    then
-      echo "on %{$fg_bold[green]%}$(git_prompt_info)%{$reset_color%}"
-    else
-      echo "on %{$fg_bold[red]%}$(git_prompt_info)%{$reset_color%}"
-    fi
-  fi
+  # One `git status` call: it fails outside a repo, and its output tells clean from dirty.
+  local st color=green
+  st=$($git status --porcelain 2>/dev/null) || return
+  [[ -n $st ]] && color=red
+  echo "on %{$fg_bold[$color]%}$(git_prompt_info)%{$reset_color%}"
 }
 
 git_prompt_info () {

@@ -1,3 +1,4 @@
+#!/bin/sh
 ###############################################################################
 # System                                                                      #
 ###############################################################################
@@ -8,9 +9,9 @@
   # Slow: 120
   # Fast: 2
   defaults write NSGlobalDomain KeyRepeat -int 2
-  # Set delay until repeat (in milliseconds)
-  # Long: 120
-  # Short: 15
+  # Set delay until repeat (in 15 ms units)
+  # Long: 120 (1800 ms)
+  # Short: 15 (225 ms)
   defaults write NSGlobalDomain InitialKeyRepeat -int 25
 
 # Icon size of Dock items
@@ -28,11 +29,28 @@
 # Icon size of magnified Dock items
   defaults write com.apple.dock largesize -int 40
 
+# Dock items, left to right. Rebuilt on every run, so manual Dock changes are
+# reset. Apps that are not installed are skipped. Needs dockutil (Brewfile).
+  if command -v dockutil >/dev/null; then
+    dockutil --remove all --no-restart >/dev/null
+    for app in \
+      /System/Applications/Apps.app \
+      /Applications/Safari.app \
+      "/Applications/Google Chrome.app" \
+      /System/Applications/Mail.app \
+      "/System/Applications/System Settings.app" \
+      /System/Applications/Reminders.app \
+      /System/Applications/Notes.app \
+      /Applications/iTerm.app \
+      "/Applications/Visual Studio Code.app" \
+      /Applications/Slack.app
+    do
+      [ -d "$app" ] && dockutil --add "$app" --no-restart >/dev/null
+    done
+    dockutil --add "$HOME/Downloads" --view fan --display stack --sort dateadded --no-restart >/dev/null
+  fi
+
 # Trackpad:
-  # Enable tap to click
-  # defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
-  # defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
-  # defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
   # Silent clicking
   # defaults write com.apple.AppleMultitouchTrackpad ActuationStrength -int 0
   # Force Click and haptic feedback disable
@@ -44,9 +62,8 @@
   # mkdir -p "${HOME}/Screenshots"
   # defaults write com.apple.screencapture location -string "${HOME}/Screenshots"
 
-# Menu bar: hide percentage and show remaining battery time
-  defaults write com.apple.menuextra.battery ShowPercent -string "YES"
-  defaults write com.apple.menuextra.battery ShowTime -string "NO"
+# Menu bar: show battery percentage
+  defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
 
 # Hot corners
 # Possible values:
@@ -56,14 +73,14 @@
 #  4: Desktop
 #  5: Start screen saver
 #  6: Disable screen saver
-#  7: Dashboard
 # 10: Put display to sleep
-# 11: Launchpad
 # 12: Notification Center
-# Top left screen corner → Dashboard
-# defaults write com.apple.dock wvous-tl-corner -int 7
+# 13: Lock Screen
+# 14: Quick Note
+# Top left screen corner → Lock Screen
+# defaults write com.apple.dock wvous-tl-corner -int 13
 # defaults write com.apple.dock wvous-tl-modifier -int 0
-# Top right screen corner → Launchpad
+# Top right screen corner → Application windows
 # defaults write com.apple.dock wvous-tr-corner -int 3
 # defaults write com.apple.dock wvous-tr-modifier -int 0
 # Bottom left screen corner → Mission Control
@@ -123,7 +140,6 @@ defaults write org.m0k.transmission WarningLegal -bool true
 # IP block list.
 # Source: https://giuliomac.wordpress.com/2014/02/19/best-blocklist-for-transmission/
 defaults write org.m0k.transmission BlocklistNew -bool true
-defaults write org.m0k.transmission BlocklistURL -string "http://john.bitsurge.net/public/biglist.p2p.gz"
 defaults write org.m0k.transmission BlocklistURL -string "https://github.com/sahsu/transmission-blocklist/releases/latest/download/blocklist.gz"
 defaults write org.m0k.transmission BlocklistAutoUpdate -bool true
 
@@ -138,41 +154,19 @@ defaults write org.m0k.transmission RandomPort -bool true
 # https://github.com/drduh/macOS-Security-and-Privacy-Guide
 # https://benchmarks.cisecurity.org/tools2/osx/CIS_Apple_OSX_10.12_Benchmark_v1.0.0.pdf
 
-# Enable firewall. Possible values:
-#   0 = off
-#   1 = on for specific sevices
-#   2 = on for essential services
-sudo defaults write /Library/Preferences/com.apple.alf globalstate -int 1
+# Firewall. Since macOS 15 writes to /Library/Preferences/com.apple.alf are
+# ignored; socketfilterfw is the supported interface.
+FW=/usr/libexec/ApplicationFirewall/socketfilterfw
+sudo $FW --setglobalstate on
 
 # Enable firewall stealth mode (no response to ICMP / ping requests)
-# Source: https://support.apple.com/kb/PH18642
-#sudo defaults write /Library/Preferences/com.apple.alf stealthenabled -int 1
-sudo defaults write /Library/Preferences/com.apple.alf stealthenabled -int 1
-
-# Enable firewall logging
-#sudo defaults write /Library/Preferences/com.apple.alf loggingenabled -int 1
+sudo $FW --setstealthmode on
 
 # Do not automatically allow signed software to receive incoming connections
-#sudo defaults write /Library/Preferences/com.apple.alf allowsignedenabled -bool false
+#sudo $FW --setallowsigned off
 
-# Log firewall events for 90 days
+# Keep system.log for 90 days
 #sudo perl -p -i -e 's/rotate=seq compress file_max=5M all_max=50M/rotate=utc compress file_max=5M ttl=90/g' "/etc/asl.conf"
-#sudo perl -p -i -e 's/appfirewall.log file_max=5M all_max=50M/appfirewall.log rotate=utc compress file_max=5M ttl=90/g' "/etc/asl.conf"
-
-# Reload the firewall
-# (uncomment if above is not commented out)
-#launchctl unload /System/Library/LaunchAgents/com.apple.alf.useragent.plist
-#sudo launchctl unload /System/Library/LaunchDaemons/com.apple.alf.agent.plist
-#sudo launchctl load /System/Library/LaunchDaemons/com.apple.alf.agent.plist
-#launchctl load /System/Library/LaunchAgents/com.apple.alf.useragent.plist
-
-# Disable IR remote control
-#sudo defaults write /Library/Preferences/com.apple.driver.AppleIRController DeviceEnabled -bool false
-
-# Turn Bluetooth off completely
-#sudo defaults write /Library/Preferences/com.apple.Bluetooth ControllerPowerState -int 0
-#sudo launchctl unload /System/Library/LaunchDaemons/com.apple.blued.plist
-#sudo launchctl load /System/Library/LaunchDaemons/com.apple.blued.plist
 
 # Disable wifi captive portal
 #sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.captive.control Active -bool false
@@ -183,15 +177,11 @@ sudo defaults write /Library/Preferences/com.apple.alf stealthenabled -int 1
 # Disable remote login
 # sudo systemsetup -setremotelogin off
 
-# Disable wake-on modem
-# sudo systemsetup -setwakeonmodem off
-
 # Disable wake-on LAN
 # sudo systemsetup -setwakeonnetworkaccess off
 
-# Disable file-sharing via AFP or SMB
-# sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.AppleFileServer.plist
-# sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.smbd.plist
+# Disable file-sharing via SMB
+# sudo launchctl disable system/com.apple.smbd
 
 # Display login window as name and password
 #sudo defaults write /Library/Preferences/com.apple.loginwindow SHOWFULLNAME -bool true
@@ -202,8 +192,14 @@ sudo defaults write /Library/Preferences/com.apple.alf stealthenabled -int 1
 # Disable guest account login
 sudo defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -bool false
 
-# Automatically lock the login keychain when system sleeps
-security -v set-keychain-settings ~/Library/Keychains/login.keychain
+# Touch ID for sudo. sudo_local survives macOS updates (unlike /etc/pam.d/sudo).
+# Only created when missing, so manual edits are kept.
+[ -f /etc/pam.d/sudo_local ] || \
+  sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local >/dev/null
+
+# Automatically lock the login keychain when system sleeps (-l). Without -l
+# this command clears lock-on-sleep instead of setting it.
+security set-keychain-settings -l ~/Library/Keychains/login.keychain-db
 
 # Destroy FileVault key when going into standby mode, forcing a re-auth.
 # Source: https://web.archive.org/web/20160114141929/http://training.apple.com/pdf/WP_FileVault2.pdf
@@ -215,46 +211,8 @@ security -v set-keychain-settings ~/Library/Keychains/login.keychain
 # Disable the crash reporter
 #defaults write com.apple.CrashReporter DialogType -string "none"
 
-# Disable diagnostic reports
-#sudo launchctl unload -w /System/Library/LaunchDaemons/com.apple.SubmitDiagInfo.plist
-
-# Log authentication events for 90 days
-#sudo perl -p -i -e 's/rotate=seq file_max=5M all_max=20M/rotate=utc file_max=5M ttl=90/g' "/etc/asl/com.apple.authd"
-
 # Log installation events for a year
-#sudo perl -p -i -e 's/format=bsd/format=bsd mode=0640 rotate=utc compress file_max=5M ttl=365/g' "/etc/asl/com.apple.install"
-
-# Increase the retention time for system.log and secure.log
-#sudo perl -p -i -e 's/\/var\/log\/wtmp.*$/\/var\/log\/wtmp   \t\t\t640\ \ 31\    *\t\@hh24\ \J/g' "/etc/newsyslog.conf"
-
-# Keep a log of kernel events for 30 days
-#sudo perl -p -i -e 's|flags:lo,aa|flags:lo,aa,ad,fd,fm,-all,^-fa,^-fc,^-cl|g' /private/etc/security/audit_control
-#sudo perl -p -i -e 's|filesz:2M|filesz:10M|g' /private/etc/security/audit_control
-#sudo perl -p -i -e 's|expire-after:10M|expire-after: 30d |g' /private/etc/security/audit_control
-
-# Disable the “Are you sure you want to open this application?” dialog
-defaults write com.apple.LaunchServices LSQuarantine -bool false
-
-
-###############################################################################
-# SSD-specific tweaks                                                         #
-###############################################################################
-
-# Disable local Time Machine snapshots
-# sudo tmutil disablelocal
-
-# Disable hibernation (speeds up entering sleep mode)
-# sudo pmset -a hibernatemode 0
-
-# Remove the sleep image file to save disk space
-# sudo rm -rf /Private/var/vm/sleepimage
-# Create a zero-byte file instead
-# sudo touch /Private/var/vm/sleepimage
-# …and make sure it can’t be rewritten
-# sudo chflags uchg /Private/var/vm/sleepimage
-
-#Disable the sudden motion sensor as it’s not useful for SSDs
-# sudo pmset -a sms 0
+#sudo perl -p -i -e 's/rotate=seq compress file_max=50M all_max=150M/rotate=utc compress file_max=50M ttl=365/g' "/etc/asl/com.apple.install"
 
 
 
@@ -267,26 +225,19 @@ defaults write com.apple.LaunchServices LSQuarantine -bool false
 # Automatically quit printer app once the print jobs complete
 defaults write com.apple.print.PrintingPrefs "Quit When Finished" -bool true
 
-# Disable the “Are you sure you want to open this application?” dialog
-defaults write com.apple.LaunchServices LSQuarantine -bool false
-
 # Disable automatic termination of inactive apps
 # defaults write NSGlobalDomain NSDisableAutomaticTermination -bool true
 
-# Disable the crash reporter
-# defaults write com.apple.CrashReporter DialogType -string "none"
-
-# Check for software updates daily, not just once per week
-# defaults write com.apple.SoftwareUpdate ScheduleFrequency -int 1
-
-# Disable Notification Center and remove the menu bar icon
-# launchctl unload -w /System/Library/LaunchAgents/com.apple.notificationcenterui.plist > /dev/null 2>&1
+# Check for software updates automatically (user-domain SoftwareUpdate keys are ignored)
+sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool true
 
 ###############################################################################
 # Trackpad, mouse, keyboard, Bluetooth accessories, and input                 #
 ###############################################################################
 
 # Trackpad: enable tap to click for this user and for the login screen
+# (AppleMultitouchTrackpad = built-in trackpad, AppleBluetoothMultitouch = Magic Trackpad)
+defaults write com.apple.AppleMultitouchTrackpad Clicking -bool true
 defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool true
 defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
@@ -299,9 +250,6 @@ defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 
 # Disable 'natural' (Lion-style) scrolling
 # defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
-
-# Increase sound quality for Bluetooth headphones/headsets
-defaults write com.apple.BluetoothAudioAgent "Apple Bitpool Min (editable)" -int 40
 
 # Enable full keyboard access for all controls (e.g. enable Tab in modal dialogs)
 # defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
@@ -321,20 +269,6 @@ defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 
 
 ###############################################################################
-# Safari                                                                      #
-###############################################################################
-# Set up Safari for development.
-defaults write com.apple.Safari IncludeInternalDebugMenu -bool true
-defaults write com.apple.Safari IncludeDevelopMenu -bool true
-defaults write com.apple.Safari WebKitDeveloperExtrasEnabledPreferenceKey -bool true
-defaults write com.apple.Safari "com.apple.Safari.ContentPageGroupIdentifier.WebKit2DeveloperExtrasEnabled" -bool true
-defaults write NSGlobalDomain WebKitDeveloperExtras -bool true
-
-# Privacy: don’t send search queries to Apple
-defaults write com.apple.Safari UniversalSearchEnabled -bool false
-defaults write com.apple.Safari SuppressSearchSuggestions -bool true
-
-###############################################################################
 # Finder Configs                                                              #
 ###############################################################################
 # Set Desktop as the default location for new Finder windows
@@ -351,29 +285,14 @@ defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 # performing a search, search the current folder by default
 defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
 
-# Show all filename extensions
-defaults write NSGlobalDomain AppleShowAllExtensions -bool true
-
 # show path bar
 defaults write com.apple.finder ShowPathbar -bool true
 
 # Show status bar
 defaults write com.apple.finder ShowStatusBar -bool true
 
-# Show path bar
-defaults write com.apple.finder ShowPathbar -bool true
-
-# Allow text selection in Quick Look
-defaults write com.apple.finder QLEnableTextSelection -bool true
-
 # Avoid creating .DS_Store files on network volumes
 defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
-
-# Empty Trash securely by default
-defaults write com.apple.finder EmptyTrashSecurely -bool true
-
-# Enable AirDrop over Ethernet and on unsupported Macs running Lion
-defaults write com.apple.NetworkBrowser BrowseAllInterfaces -bool true
 
 # Show the ~/Library folder
 chflags nohidden ~/Library
@@ -384,12 +303,6 @@ chflags nohidden ~/Library
 ###############################################################################
 # Energy saving                                                               #
 ###############################################################################
-
-# Enable lid wakeup
-# sudo pmset -a lidwake 1
-
-# Restart automatically on power loss
-# sudo pmset -a autorestart 1
 
 # Restart automatically if the computer freezes
 # sudo systemsetup -setrestartfreeze on
@@ -402,9 +315,6 @@ chflags nohidden ~/Library
 
 # Set machine sleep to 5 minutes on battery
 # sudo pmset -b sleep 5
-
-# Set standby delay to 24 hours (default is 1 hour)
-# sudo pmset -a standbydelay 86400
 
 # Never go into computer sleep mode
 # sudo systemsetup -setcomputersleep Off > /dev/null
@@ -430,10 +340,6 @@ chflags nohidden ~/Library
 # Prevent Time Machine from prompting to use new hard drives as backup volume
 defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 
-# Disable local Time Machine backups
-# hash tmutil &> /dev/null && sudo tmutil disablelocal
-
-
 
 ###############################################################################
 # Activity Monitor                                                            #
@@ -446,7 +352,7 @@ defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 # defaults write com.apple.ActivityMonitor IconType -int 5
 
 # Show all processes in Activity Monitor
-# defaults write com.apple.ActivityMonitor ShowCategory -int 0
+# defaults write com.apple.ActivityMonitor ShowCategory -int 100
 
 # Sort Activity Monitor results by CPU usage
 # defaults write com.apple.ActivityMonitor SortColumn -string "CPUUsage"
@@ -455,11 +361,8 @@ defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 
 
 ###############################################################################
-# Mac App Store                                                               #
+# Apply                                                                       #
 ###############################################################################
 
-# Enable the WebKit Developer Tools in the Mac App Store
-# defaults write com.apple.appstore WebKitDeveloperExtras -bool true
-
-# Enable Debug Menu in the Mac App Store
-# defaults write com.apple.appstore ShowDebugMenu -bool true
+# Restart affected apps so the settings above take effect
+killall Dock Finder SystemUIServer ControlCenter 2>/dev/null || true

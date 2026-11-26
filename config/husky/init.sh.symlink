@@ -1,3 +1,6 @@
-# This loads nvm.sh and sets the correct PATH before running hook
-export NVM_DIR="$HOME/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
+# Puts fnm's Node on PATH before running a hook (GUI git clients skip .zshrc).
+# Uses the repo's .nvmrc/.node-version when present, else the default version.
+if [ -x /opt/homebrew/bin/fnm ]; then
+  eval "$(/opt/homebrew/bin/fnm env --version-file-strategy=recursive)"
+  /opt/homebrew/bin/fnm use --silent-if-unchanged >/dev/null 2>&1 || true
+fi

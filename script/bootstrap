@@ -130,9 +130,18 @@ install_dotfiles () {
 
   local overwrite_all=false backup_all=false skip_all=false
 
-  for src in $(find -H "$DOTFILES_ROOT" -maxdepth 2 -name '*.symlink' -not -path '*.git*')
+  for src in $(find -H "$DOTFILES_ROOT" -maxdepth 2 -name '*.symlink' -not -path '*.git*' -not -path "$DOTFILES_ROOT/config/*")
   do
     dst="$HOME/.$(basename "${src%.*}")"
+    link_file "$src" "$dst"
+  done
+
+  # config/<path>.symlink goes to ~/.config/<path>, keeping subdirectories
+  for src in $(find -H "$DOTFILES_ROOT/config" -name '*.symlink')
+  do
+    dst="$HOME/.config/${src#"$DOTFILES_ROOT"/config/}"
+    dst="${dst%.symlink}"
+    mkdir -p "$(dirname "$dst")"
     link_file "$src" "$dst"
   done
 }

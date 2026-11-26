@@ -1,36 +1,8 @@
 # j8seangel dotfiles
 
-Moving from [bash dotfiles](https://github.com/j8seangel/dotfiles) to zsh using [holman](https://github.com/holman/dotfiles) as base
-
-## topical
-
-Everything's built around topic areas. If you're adding a new area to your
-forked dotfiles — say, "Java" — you can simply add a `java` directory and put
-files in there. Anything with an extension of `.zsh` will get automatically
-included into your shell. Anything with an extension of `.symlink` will get
-symlinked without extension into `$HOME` when you run `script/bootstrap`.
-
-## components
-
-There's a few special files in the hierarchy.
-
-- **bin/**: Anything in `bin/` will get added to your `$PATH` and be made
-  available everywhere.
-- **topic/\*.zsh**: Any files ending in `.zsh` get loaded into your
-  environment.
-- **topic/path.zsh**: Any file named `path.zsh` is loaded first and is
-  expected to setup `$PATH` or similar.
-- **topic/completion.zsh**: Any file named `completion.zsh` is loaded
-  last and is expected to setup autocomplete.
-- **topic/install.sh**: Any file named `install.sh` is executed when you run `script/install`. To avoid being loaded automatically, its extension is `.sh`, not `.zsh`.
-- **topic/\*.symlink**: Any file ending in `*.symlink` gets symlinked into
-  your `$HOME`. This is so you can keep all of those versioned in your dotfiles
-  but still keep those autoloaded files in your home directory. These get
-  symlinked in when you run `script/bootstrap`.
+zsh dotfiles for macOS
 
 ## install
-
-Run this:
 
 ```sh
 git clone https://github.com/j8seangel/dotfiles.git ~/.dotfiles
@@ -38,13 +10,58 @@ cd ~/.dotfiles
 script/bootstrap
 ```
 
-This will symlink the appropriate files in `.dotfiles` to your home directory.
-Everything is configured and tweaked within `~/.dotfiles`.
+`script/bootstrap`:
 
-The main file you'll want to change right off the bat is `zsh/zshrc.symlink`,
-which sets up a few paths that'll be different on your particular machine.
+1. Asks for your git name and email and writes `git/gitconfig.local.symlink`.
+2. Symlinks every `*.symlink` file into `$HOME` (without the extension).
+3. Runs `dot` (see below).
 
-`dot` is a simple script that installs some dependencies, sets sane macOS
-defaults, and so on. Tweak this script, and occasionally run `dot` from
-time to time to keep your environment fresh and up-to-date. You can find
-this script in `bin/`.
+Some apps can't come from Homebrew. Install them by hand from [apps.md](apps.md).
+
+## dot
+
+`bin/dot` keeps the machine up to date. Run it from time to time:
+
+1. `git pull` the dotfiles.
+2. Strip the `-2` style suffix macOS adds to the hostname (`macos/set-hostname.sh`).
+3. Install Homebrew if missing, then `brew update` and `brew upgrade`.
+4. Run `script/install`, which runs every `*/install.sh`:
+   - `homebrew/install.sh`: installs everything in `homebrew/Brewfile`.
+   - `node/install.sh`: installs the latest LTS Node with fnm when there is no default.
+   - `ai/install.sh`: installs Claude Code, its plugins and the caveman CLI.
+5. Apply macOS defaults (`macos/set-defaults.sh`), including the Dock items
+   (set with `dockutil`). The Dock is rebuilt on every run.
+
+`dot -e` opens the dotfiles in `$EDITOR`.
+
+## topics
+
+Everything is grouped by topic (`git/`, `node/`, `zsh/`, ...). To add a topic,
+create a directory and put files in it. These names are special:
+
+- **bin/**: added to `$PATH`.
+- **topic/\*.zsh**: loaded into the shell.
+- **topic/path.zsh**: loaded first. Sets up `$PATH` and similar.
+- **topic/completion.zsh**: loaded last, after `compinit`. Sets up completion.
+- **topic/install.sh**: run by `script/install`. The `.sh` extension keeps it
+  out of the shell.
+- **topic/\*.symlink**: symlinked into `$HOME` by `script/bootstrap`.
+- **config/path/\*.symlink**: symlinked into `~/.config/path/` by
+  `script/bootstrap` (e.g. `config/husky/init.sh.symlink` →
+  `~/.config/husky/init.sh`).
+- **functions/**: zsh functions and completions.
+
+## local settings
+
+Keep secrets and machine-specific settings out of the repo:
+
+- `~/.localrc`: sourced by `.zshrc` if it exists.
+- `git/gitconfig.local.symlink`: git name, email and credential helper.
+  Created by `script/bootstrap` and ignored by git.
+- `npmrc.symlink`: npm tokens. Copy it from `npmrc.symlink.example` before
+  `script/bootstrap`. Ignored by git.
+
+## checks
+
+CI (`.github/workflows/lint.yml`) runs `shellcheck` (errors only) on the shell
+scripts and `zsh -n` on the zsh files. Run `zsh-startup` to time shell startup.

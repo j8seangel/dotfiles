@@ -1,0 +1,47 @@
+#!/bin/zsh
+#
+# Remove a worktree from <repo>.worktrees or <repo>/.claude/worktrees (Claude
+# Code's worktrees) and delete its branch.
+#
+#   gwtr feat-login       # remove worktree and branch
+#   gwtr .claude/worktrees/feat-login   # a path works too
+#   gwtr -k feat-login    # remove worktree, keep branch
+#
+# Nothing is forced: git refuses to remove a worktree with uncommitted or
+# untracked files, and `git branch -d` refuses to delete a branch whose
+# commits are not pushed or merged. If you run it from inside the worktree,
+# it moves you to the main checkout first.
+
+local keep
+if [[ $1 == -k ]]; then
+  keep=1
+  shift
+fi
+
+if [[ -z $1 ]]; then
+  echo "usage: gwtr [-k] <worktree-dir>" >&2
+  return 1
+fi
+
+local root main dir branch
+root=$(__gwt_dir) || return 1
+main=${root%.worktrees}
+# Look in <repo>.worktrees, then Claude Code's <repo>/.claude/worktrees, then
+# take the argument as a path.
+for dir in "$root/${1%/}" "$main/.claude/worktrees/${1%/}" "${1:A}"; do
+  [[ -d $dir ]] && break
+done
+if [[ ! -d $dir ]]; then
+  echo "gwtr: no worktree '$1' in $root or $main/.claude/worktrees" >&2
+  return 1
+fi
+branch=$(git -C "$dir" symbolic-ref --quiet --short HEAD 2>/dev/null)
+
+local back=$PWD
+[[ $PWD/ == $dir/* ]] && cd "$main"
+
+git worktree remove "$dir" || { cd "$back"; return 1 }
+
+if [[ -z $keep && -n $branch ]]; then
+  git branch -d "$branch"
+fi

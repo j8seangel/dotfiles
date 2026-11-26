@@ -1,0 +1,19 @@
+#!/bin/zsh
+#
+# Fetch a remote branch and check it out detached in <repo>.worktrees/<branch>,
+# then cd into it. Use it to review a PR without touching your own checkout.
+#
+#   gwtd feat/login
+
+if [[ -z $1 ]]; then
+  echo "usage: gwtd <remote-branch>" >&2
+  return 1
+fi
+
+local root dir
+root=$(__gwt_dir) || return 1
+dir="$root/${1//\//-}"
+
+git fetch --quiet origin "$1" &&
+  git worktree add --detach "$dir" "origin/$1" &&
+  cd "$dir"

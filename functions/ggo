@@ -1,0 +1,20 @@
+#!/bin/zsh
+#
+# Switch to a branch, or create it from the current branch if it doesn't exist.
+# A branch that only exists on origin is checked out and set to track it.
+#
+# Uses `git switch`, which only accepts branches. The old version used
+# `git checkout`, which treats a name that is not a branch as a file path:
+# `ggo docs` would silently discard uncommitted changes in docs/.
+
+if [[ -z $1 ]]; then
+  echo "usage: ggo <branch>" >&2
+  return 1
+fi
+
+if git show-ref --verify --quiet "refs/heads/$1" ||
+   git show-ref --verify --quiet "refs/remotes/origin/$1"; then
+  git switch "$1"
+else
+  git switch -c "$1"
+fi

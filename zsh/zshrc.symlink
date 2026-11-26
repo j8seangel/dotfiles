@@ -7,15 +7,6 @@ export PROJECTS=~/Workspace
 # Installing shell command 'code' in PATH
 export PATH=$PATH:/Applications/Visual\ Studio\ Code.app/Contents/Resources/app/bin
 
-# adds nvm
-export NVM_DIR="$HOME/.nvm"
-[ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-[ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && . "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
-
-# load nvmrc automatically when entering directories with .nvmrc files
-[ -s "$ZSH/functions/load-nvmrc" ] && source "$ZSH/functions/load-nvmrc"
-
-
 # Stash your environment variables in ~/.localrc. This means they'll stay out
 # of your main dotfiles repository (which may be public, like this one), but
 # you'll have access to them in your scripts.
@@ -40,9 +31,16 @@ do
   source $file
 done
 
-# initialize autocomplete here, otherwise functions won't be loaded
+# initialize autocomplete here, otherwise functions won't be loaded.
+# Rebuild the completion cache at most once a day; otherwise trust it (-C).
 autoload -U compinit
-compinit
+_zcompdump_stale=(~/.zcompdump(N.mh+24))
+if (( $#_zcompdump_stale )); then
+  compinit
+else
+  compinit -C
+fi
+unset _zcompdump_stale
 
 # load every completion after autocomplete loads
 for file in ${(M)config_files:#*/completion.zsh}
@@ -52,18 +50,8 @@ done
 
 unset config_files
 
-# Better history
-# Credits to https://coderwall.com/p/jpj_6q/zsh-better-history-searching-with-arrow-keys
-autoload -U up-line-or-beginning-search
-autoload -U down-line-or-beginning-search
-zle -N up-line-or-beginning-search
-zle -N down-line-or-beginning-search
-bindkey "^[[A" up-line-or-beginning-search # Up
-bindkey "^[[B" down-line-or-beginning-search # Down
-
 # ZSH Tools
-export ZSH_HIGHLIGHT_HIGHLIGHTERS_DIR=/opt/homebrew/share/zsh-syntax-highlighting/highlighters
-source /opt/homebrew/share/zsh-syntax-highlighting/highlighters
+source /opt/homebrew/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
 source /opt/homebrew/share/zsh-autosuggestions/zsh-autosuggestions.zsh
 
 
@@ -72,10 +60,6 @@ test -e "${HOME}/.iterm2_shell_integration.zsh" && source "${HOME}/.iterm2_shell
 
 # Herd injected PHP binary.
 export PATH="$HOME/.composer/vendor/bin:$PATH"
-
-export PYENV_ROOT="$HOME/.pyenv"
-[[ -d $PYENV_ROOT/bin ]] && export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init -)"
 
 # The next line updates PATH for the Google Cloud SDK.
 if [ -f '/Users/joseangel/google-cloud-sdk/path.zsh.inc' ]; then . '/Users/joseangel/google-cloud-sdk/path.zsh.inc'; fi
@@ -91,4 +75,6 @@ case ":$PATH:" in
 esac
 # pnpm end
 
-export PATH="$HOME/.local/bin:$PATH"
+# drop duplicate PATH entries (nested shells would otherwise repeat them)
+typeset -U path
+path=($path)

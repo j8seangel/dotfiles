@@ -1,0 +1,21 @@
+name: lint
+
+on: [push, pull_request]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # shellcheck comes with the runner image. Errors only for now; run
+      # `shellcheck -S warning` locally to see the warnings still in bin/.
+      - name: shellcheck
+        run: shellcheck -S error $(grep -l '^#!.*sh$' bin/* script/* */*.sh)
+
+      - name: zsh syntax
+        run: |
+          sudo apt-get install -y zsh
+          for f in */*.zsh zsh/zshrc.symlink functions/*; do
+            zsh -n "$f" || exit 1
+          done

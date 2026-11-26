@@ -1,0 +1,6 @@
+#compdef gwtcd gwtr
+local root
+root=$(__gwt_dir 2>/dev/null) || return 1
+_files -W "$root" -/
+
+# See functions/gwt.

@@ -1,23 +1,17 @@
-#!/bin/sh
+#!/bin/bash
 #
 # Node
 #
+# fnm itself comes from homebrew/Brewfile. This installs the latest LTS Node
+# when fnm has no default version yet (the first install becomes the default).
+# Not --latest: fnm 1.39 resolves it to a v27 alpha.
 
-# Check for nvm
-if test ! $(which nvm)
+command -v fnm >/dev/null 2>&1 || exit 0
+
+if ! fnm default >/dev/null 2>&1
 then
-  echo "  Installing nvm for you."
-  brew install nvm
-
-  export NVM_DIR="$HOME/.nvm"
-  [ -s "/opt/homebrew/opt/nvm/nvm.sh" ] && . "/opt/homebrew/opt/nvm/nvm.sh"  # This loads nvm
-  [ -s "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm" ] && . "/opt/homebrew/opt/nvm/etc/bash_completion.d/nvm"  # This loads nvm bash_completion
-
-  if test ! $(which nvm)
-  then
-    echo "  Installing latest node version."
-    nvm install node
-  fi
+  echo "  Installing latest LTS node version."
+  fnm install --lts
 fi
 
 exit 0

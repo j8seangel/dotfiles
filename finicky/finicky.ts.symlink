@@ -12,6 +12,7 @@ const gfwHandler: BrowserHandler = {
       'globalfishingwatch.atlassian.net',
       'zoom.us',
       'github.com',
+      'app.notion.com',
       'notion.so',
       'loom.com',
       'slack.com',
@@ -61,6 +62,12 @@ const trackingRewrite: UrlRewriteRule = {
   },
 };
 
+const mediumRewrite: UrlRewriteRule = {
+  // Read Medium articles through the Freedium mirror
+  match: finicky.matchHostnames(['medium.com', /\.medium\.com$/]),
+  url: (url) => `https://freedium-mirror.cfd/${url.href}`,
+};
+
 const config: FinickyConfig = {
   defaultBrowser: 'Safari',
   options: {
@@ -68,7 +75,7 @@ const config: FinickyConfig = {
     checkForUpdates: false,
   },
   handlers: [gfwHandler, devHandler, spotifyHandler],
-  rewrite: [trackingRewrite],
+  rewrite: [trackingRewrite, mediumRewrite],
 };
 
 export default config;

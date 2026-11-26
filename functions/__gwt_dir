@@ -1,0 +1,9 @@
+#!/bin/zsh
+#
+# Print the directory that holds this repo's worktrees: a sibling of the main
+# checkout named <repo>.worktrees (~/Workspace/app -> ~/Workspace/app.worktrees).
+# Works from the main checkout or from any of its worktrees.
+
+local common
+common=$(git rev-parse --path-format=absolute --git-common-dir) || return 1
+echo "${common:h:h}/${common:h:t}.worktrees"

@@ -1,0 +1,24 @@
+#!/bin/zsh
+#
+# Play an Ace Stream in VLC through the AceStream HTTP proxy
+# (ghcr.io/martinbjeldbak/acestream-http-proxy) running on the TrueNAS server.
+# For local playback without the server, use the Ace Link app.
+#
+# Override the server with ACE_HOST, e.g. ACE_HOST=127.0.0.1:6878 ace <id>
+#
+# usage: ace <content-id | acestream://content-id>
+
+if [[ -z $1 ]]; then
+  echo "usage: ace <content-id | acestream://content-id>" >&2
+  return 1
+fi
+
+local host=${ACE_HOST:-truenas.home.arpa:6878}
+local id=${1#acestream://}
+
+if ! curl -sf --max-time 5 "http://$host/webui/api/service?method=get_version" >/dev/null; then
+  echo "ace: AceStream proxy not reachable at $host" >&2
+  return 1
+fi
+
+open -a VLC "http://$host/ace/getstream?id=$id"

@@ -1,0 +1,28 @@
+#!/bin/zsh
+#
+# Create a branch and a worktree for it in <repo>.worktrees/<branch>, then cd
+# into it. Slashes in the branch name become dashes in the directory name.
+#
+#   gwt feat/login          # branch from the freshly fetched default branch
+#   gwt fix/typo develop    # branch from a local ref
+#
+# The branch has no upstream; `git promote` sets one on the first push.
+
+if [[ -z $1 ]]; then
+  echo "usage: gwt <branch> [base]" >&2
+  return 1
+fi
+
+local root base=$2 dir
+root=$(__gwt_dir) || return 1
+dir="$root/${1//\//-}"
+
+if [[ -z $base ]]; then
+  base=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD) || {
+    echo "gwt: origin/HEAD is not set. Run: git remote set-head origin --auto" >&2
+    return 1
+  }
+  git fetch --quiet origin "${base#origin/}" || return 1
+fi
+
+git worktree add --no-track -b "$1" "$dir" "$base" && cd "$dir"

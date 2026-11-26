@@ -2,30 +2,16 @@
 #
 # Homebrew
 #
-# This installs some of the common dependencies needed (or at least desired)
-# using Homebrew.
+# Installs Homebrew if missing, then everything listed in homebrew/Brewfile.
 
-# Check for Homebrew
-if test ! $(which brew)
+if ! command -v brew >/dev/null 2>&1
 then
   echo "  Installing Homebrew for you."
+  /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 
-  # Install the correct homebrew for each OS type
-  if test "$(uname)" = "Darwin"
-  then
-    ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install)"
-  elif test "$(expr substr $(uname -s) 1 5)" = "Linux"
-  then
-    ruby -e "$(curl -fsSL https://raw.githubusercontent.com/Linuxbrew/install/master/install)"
-  fi
-
-  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> /Users/joseangel/.zprofile
+  echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> "$HOME/.zprofile"
   eval "$(/opt/homebrew/bin/brew shellenv)"
-
-  echo "  Installing brew apps."
-  brew install yarn
-  brew install zsh-syntax-highlighting
-  brew install zsh-autosuggestions
 fi
 
-exit 0
+echo "  Installing Brewfile packages."
+brew bundle --file="$(dirname "$0")/Brewfile"

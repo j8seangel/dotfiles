@@ -1,33 +1,9 @@
-# My must have apps
+# Apps to install by hand
 
-- [ ] Adguard VPN
-- [ ] Bitwarden
-- [ ] Bruno
-- [ ] Chrome
-- [ ] Cursor
-- [ ] Docker
-- [ ] Finicky
-- [ ] Firefox
-- [ ] iHosts
-- [ ] iStats menu
-- [ ] iTerm
-- [ ] Paste
-- [ ] Rectangle
-- [ ] Slack
-- [ ] Spotify
-- [ ] Transmission
-- [ ] TripMode
-- [ ] Tuple
-- [ ] VLC
-- [ ] Wipr
+Most apps are casks in `homebrew/Brewfile`. Install these from the Mac App
+Store or the vendor's site instead.
 
-## Not essentials but nth
-
-- [ ] Caption
-- [ ] CleanMyMac
-- [ ] Kap
-- [ ] Mounty NTFS
-- [ ] QGIS
-- [ ] Reeder
-- [ ] TablePlus
-- [ ] Piphero
+- [ ] [Ace Link](https://github.com/blaise-io/acelink/releases)
+- [ ] [Dell Display and Peripheral Manager (DDPM)](https://www.dell.com/support/kbdoc/en-us/000201067/dell-display-and-peripheral-manager-for-macos)
+- [ ] Tailscale (Mac App Store)
+- [ ] Wipr (Mac App Store)

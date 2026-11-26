@@ -1,0 +1,8 @@
+#!/bin/zsh
+#
+# cd into a worktree in <repo>.worktrees. With no argument, cd into
+# <repo>.worktrees itself. Tab completes the worktree names.
+
+local root
+root=$(__gwt_dir) || return 1
+cd "$root/$1"
