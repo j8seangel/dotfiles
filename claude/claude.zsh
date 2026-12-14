@@ -1,15 +1,6 @@
-# Pick the Claude Code account from the current directory.
-#   ~/Workspace/personal/*  -> personal (~/.claude)
-#   ~/Workspace/*           -> work     (~/.claude-work)
-#   everything else         -> personal (~/.claude), including ~/.dotfiles
-# Only covers `claude` launched from a shell; the desktop app and IDE extensions ignore it.
+# Pick the Claude Code account from the current directory (rules in bin/claude-account).
+# VS Code uses the same script through `claudeCode.claudeProcessWrapper`.
+# The desktop app ignores both.
 claude() {
-  case "$PWD/" in
-    "$HOME/Workspace/personal/"*) ;;
-    "$HOME/Workspace/"*)
-      CLAUDE_CONFIG_DIR="$HOME/.claude-work" command claude "$@"
-      return
-      ;;
-  esac
-  env -u CLAUDE_CONFIG_DIR claude "$@"
+  "$HOME/.dotfiles/bin/claude-account" "$(whence -p claude)" "$@"
 }
