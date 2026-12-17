@@ -1,18 +1,15 @@
 #!/bin/sh
-# Run Claude Code with the account picked from the current directory:
+# Run Claude Code CLI with the account picked from the current directory:
 #   ~/Workspace/personal/*  -> personal (~/.claude-personal)
-#   ~/Workspace/*           -> work     (~/.claude)
-#   everything else         -> work     (~/.claude), including ~/.dotfiles
-# ~/.claude is the default (most history already lives there); only the
-# personal subfolder is carved out into ~/.claude-personal.
+#   everything else         -> work     (~/.claude)
 # Usage: claude-account <path to claude binary> [args...]
-# Used by the `claude` shell function and by VS Code's
-# `claudeCode.claudeProcessWrapper`, which passes the bundled binary as $1.
+# Used by the `claude` shell function only. VS Code does NOT use this: the
+# extension reads CLAUDE_CONFIG_DIR from `claudeCode.environmentVariables`,
+# set in each personal repo's .vscode/settings.json.
 bin="$1"
 shift
 case "$PWD/" in
   "$HOME/Workspace/personal/"*) export CLAUDE_CONFIG_DIR="$HOME/.claude-personal" ;;
-  "$HOME/Workspace/"*) unset CLAUDE_CONFIG_DIR ;;
   *) unset CLAUDE_CONFIG_DIR ;;
 esac
 exec "$bin" "$@"
