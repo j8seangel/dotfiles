@@ -1,0 +1,5 @@
+# Atuin client config. All options: https://docs.atuin.sh/configuration/config/
+# Loaded through ATUIN_CONFIG_DIR (atuin/env.zsh); history stays in ~/.atuin/data.
+
+# Enter runs the selected command instead of pasting it into the prompt.
+enter_accept = true
