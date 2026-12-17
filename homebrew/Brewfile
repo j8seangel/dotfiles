@@ -10,6 +10,8 @@ tap "pear-devs/pear"
 
 # Improved shell history for zsh, bash, fish and nushell
 brew "atuin"
+# Simple, modern, secure file encryption
+brew "age"
 # Manage Dock items from the command line (used by macos/set-defaults.sh)
 brew "dockutil"
 # Debian package management system
@@ -32,8 +34,6 @@ brew "make"
 brew "mkcert"
 # Retrieves currently playing media, and simulates media actions
 brew "nowplaying-cli"
-# Create, run, and share large language models (LLMs)
-brew "ollama"
 # Thin wrapper for Terraform e.g. for locking state
 brew "terragrunt"
 # Build vector tilesets from collections of GeoJSON features
@@ -65,14 +65,14 @@ cask "google-chrome"
 cask "iterm2"
 # Logitech mouse and keyboard settings
 cask "logi-options+"
-# External monitor brightness and volume
-cask "monitorcontrol"
 # Clipboard manager
 cask "paste"
 # Pear Desktop App
 cask "pear-devs/pear/pear-desktop", trusted: true
 # Window manager
 cask "slack"
+# Mesh VPN based on WireGuard
+cask "tailscale-app"
 # Telegram Desktop (the app installed here; the "telegram" cask is a different client)
 cask "telegram-desktop"
 cask "transmission"
@@ -93,6 +93,8 @@ cask "whatsapp"
 brew "fnm"
 # Fast, disk space efficient package manager
 brew "pnpm"
+# Run Python CLIs in isolated environments
+brew "pipx"
 # Interpreted, interactive, object-oriented programming language
 brew "python@3.14"
 
