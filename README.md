@@ -15,8 +15,19 @@ script/bootstrap
 1. Asks for your git name and email and writes `git/gitconfig.local.symlink`.
 2. Symlinks every `*.symlink` file into `$HOME` (without the extension).
 3. Runs `dot` (see below).
+4. Imports the Vorssaint settings (see below).
 
 Some apps can't come from Homebrew. Install them by hand from [apps.md](apps.md).
+
+## vorssaint
+
+`vorssaint/settings.plist` holds Vorssaint's settings (no notes, clipboard
+history or permissions). `script/bootstrap` imports it. After changing
+settings in the app, export them again and commit:
+
+```sh
+/Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings ~/.dotfiles/vorssaint/settings.plist
+```
 
 ## dot
 

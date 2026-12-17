@@ -159,6 +159,15 @@ then
   else
     fail "error installing dependencies"
   fi
+
+  # Only here, not in `dot`, so later runs don't overwrite settings changed in the app.
+  vorssaint=/Applications/Vorssaint.app/Contents/MacOS/Vorssaint
+  if [ -x "$vorssaint" ]
+  then
+    "$vorssaint" --import-settings "$DOTFILES_ROOT/vorssaint/settings.plist" >/dev/null \
+      && success 'vorssaint settings imported' \
+      || info 'vorssaint settings not imported'
+  fi
 fi
 
 echo ''
