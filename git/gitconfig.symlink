@@ -34,6 +34,11 @@
         #
         # Setting to git 2.0 default to suppress warning message
         default = simple
+        # --force-with-lease alone trusts the remote-tracking ref, which
+        # background fetches (VS Code git.autofetch) silently update. This makes
+        # the push also require the remote tip to be in the local branch reflog,
+        # so commits others pushed (e.g. merged PRs) are never overwritten.
+        useForceIfIncludes = true
 [credential]
 	helper = osxkeychain
 [pull]
