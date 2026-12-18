@@ -34,6 +34,8 @@ brew "make"
 brew "mkcert"
 # Retrieves currently playing media, and simulates media actions
 brew "nowplaying-cli"
+# Infrastructure as code (personal/home/infra manages the NAS with it)
+brew "hashicorp/tap/terraform"
 # Thin wrapper for Terraform e.g. for locking state
 brew "terragrunt"
 # Build vector tilesets from collections of GeoJSON features

@@ -29,6 +29,35 @@ settings in the app, export them again and commit:
 /Applications/Vorssaint.app/Contents/MacOS/Vorssaint --export-settings ~/.dotfiles/vorssaint/settings.plist
 ```
 
+## secrets (before formatting)
+
+Secrets aren't in git. `bin/secrets-backup` puts them in one encrypted file:
+project `.env` files and other untracked secrets under `~/Workspace`, ssh
+keys, gcloud and gh credentials, `~/.localrc`, the zsh
+history and the files this repo ignores (`npmrc.symlink`,
+`git/gitconfig.local.symlink`).
+
+On the old machine:
+
+1. `secrets-backup --list` to check what goes in.
+2. `secrets-backup` and choose a strong password. It writes
+   `~/secrets-backup-YYYYMMDD.tgz.age`.
+3. Copy that file off the machine (USB, Bitwarden attachment). Keep the
+   password somewhere else.
+
+On the new machine:
+
+1. Install (see above). `script/bootstrap` installs Homebrew and `age`.
+2. `secrets-restore ~/secrets-backup-YYYYMMDD.tgz.age`. Home files (ssh
+   keys, credentials, this repo's ignored files) go back now.
+3. Clone the projects you need into `~/Workspace`, then run
+   `secrets-restore` again: a project file only goes back if its folder
+   exists. It's safe to repeat.
+4. `script/bootstrap` again to link the restored `*.symlink` files.
+
+The file is encrypted with `age -p` (scrypt key from the password,
+authenticated encryption). It is as safe as the password.
+
 ## dot
 
 `bin/dot` keeps the machine up to date. Run it from time to time:
