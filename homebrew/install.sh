@@ -13,5 +13,10 @@ then
   eval "$(/opt/homebrew/bin/brew shellenv)"
 fi
 
+BREWFILE="$(dirname "$0")/Brewfile"
+
+# Homebrew refuses formulae from non-official taps until they are trusted.
+grep -E '^tap ' "$BREWFILE" | cut -d'"' -f2 | xargs brew trust
+
 echo "  Installing Brewfile packages."
-brew bundle --file="$(dirname "$0")/Brewfile"
+brew bundle --file="$BREWFILE"
