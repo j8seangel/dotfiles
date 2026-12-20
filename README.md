@@ -34,7 +34,8 @@ settings in the app, export them again and commit:
 Secrets aren't in git. `bin/secrets-backup` puts them in one encrypted file:
 project `.env` files and other untracked secrets under `~/Workspace`, ssh
 keys, gcloud and gh credentials, `~/.localrc`, the zsh
-history and the files this repo ignores (`npmrc.symlink`,
+history, Claude Code `settings.json` (every account),
+project `.mcp.json` and `.claude/settings.local.json` files, and the files this repo ignores (`npmrc.symlink`,
 `git/gitconfig.local.symlink`).
 
 On the old machine:
