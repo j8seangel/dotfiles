@@ -88,15 +88,17 @@
 		<key>clipboardAutoClearOnSleep</key>
 		<false/>
 		<key>clipboardHistoryEnabled</key>
-		<false/>
+		<true/>
 		<key>clipboardHistoryFilterSensitiveText</key>
-		<false/>
+		<true/>
 		<key>clipboardHistoryIgnoredApps</key>
-		<array/>
+		<array>
+			<string>com.bitwarden.desktop</string>
+		</array>
 		<key>clipboardHistoryIncludeImagesFiles</key>
 		<true/>
 		<key>clipboardHistoryLayout</key>
-		<string>list</string>
+		<string>cards</string>
 		<key>clipboardHistoryLimit</key>
 		<integer>500</integer>
 		<key>clipboardHistoryMenuBarPreview</key>
@@ -106,13 +108,13 @@
 		<key>clipboardHistoryQuickPreview</key>
 		<false/>
 		<key>clipboardHistoryRetentionDays</key>
-		<integer>0</integer>
+		<integer>90</integer>
 		<key>clipboardHistoryShortcut</key>
 		<string>shift+command:9</string>
 		<key>clipboardHistoryShortcutEnabled</key>
 		<true/>
 		<key>clipboardHistoryShowSourceAppIcons</key>
-		<false/>
+		<true/>
 		<key>colorPickerBareHex</key>
 		<false/>
 		<key>colorPickerFormat</key>
@@ -230,7 +232,7 @@
 		<key>featureAvailable.cleaningMode</key>
 		<true/>
 		<key>featureAvailable.clipboardHistory</key>
-		<false/>
+		<true/>
 		<key>featureAvailable.colorPicker</key>
 		<true/>
 		<key>featureAvailable.commandBar</key>
@@ -248,7 +250,7 @@
 		<key>featureAvailable.fanControl</key>
 		<false/>
 		<key>featureAvailable.finderCutPaste</key>
-		<false/>
+		<true/>
 		<key>featureAvailable.finderNewFile</key>
 		<false/>
 		<key>featureAvailable.finderRename</key>
@@ -322,7 +324,7 @@
 		<key>featureAvailable.notchWatch</key>
 		<false/>
 		<key>featureAvailable.pastePlain</key>
-		<false/>
+		<true/>
 		<key>featureAvailable.portManager</key>
 		<true/>
 		<key>featureAvailable.quickLauncher</key>
@@ -374,9 +376,11 @@
 		<key>featureAvailable.windowLayout</key>
 		<true/>
 		<key>featureAvailable.windowMaximizer</key>
-		<false/>
+		<true/>
 		<key>featuresOnboardingVersion</key>
 		<integer>4</integer>
+		<key>finderCutPasteEnabled</key>
+		<true/>
 		<key>finderCutPasteShowHUD</key>
 		<true/>
 		<key>finderNewFileCustomItems</key>
@@ -632,7 +636,7 @@
 		<key>middleClickTapFingers</key>
 		<integer>0</integer>
 		<key>minimalWindowPreviews</key>
-		<false/>
+		<true/>
 		<key>mixerAppArrangement</key>
 		<string></string>
 		<key>mixerHeadphonesDisconnectSilenceAllowed</key>
@@ -1113,7 +1117,7 @@
 		<key>panelShowBrightness</key>
 		<true/>
 		<key>panelShowControls</key>
-		<true/>
+		<false/>
 		<key>panelShowFanControl</key>
 		<true/>
 		<key>panelShowKeepAwake</key>
@@ -1183,9 +1187,9 @@
 		<key>panelUtilityWindowLayout</key>
 		<false/>
 		<key>pastePlainEnabled</key>
-		<false/>
+		<true/>
 		<key>pastePlainShortcut</key>
-		<string>option+command:9</string>
+		<string>control+option+command:9</string>
 		<key>pinchZoomEnabled</key>
 		<false/>
 		<key>pinchZoomModifier</key>
@@ -1197,7 +1201,7 @@
 		<key>preciseVolumeRollerEnabled</key>
 		<false/>
 		<key>previewSize</key>
-		<string>small</string>
+		<string>normal</string>
 		<key>quickLauncherHiddenItems</key>
 		<string></string>
 		<key>quickLauncherShortcut</key>
@@ -1439,7 +1443,7 @@
 		<key>screenshotWatermarkPresets</key>
 		<string>[]</string>
 		<key>screenshotWatermarkStyle</key>
-		<string>{"color":"white","kind":"none","opacity":0.4,"anchor":"bottomTrailing","rotation":0,"size":0.3,"text":""}</string>
+		<string>{"text":"","color":"white","anchor":"bottomTrailing","kind":"none","size":0.3,"opacity":0.4,"rotation":0}</string>
 		<key>scrollHorizontalEnabled</key>
 		<false/>
 		<key>scrollHorizontalModifier</key>
@@ -1457,7 +1461,7 @@
 		<key>scrollSpeedModifier</key>
 		<string>option</string>
 		<key>scrollSpeedMultiplier</key>
-		<integer>3</integer>
+		<integer>4</integer>
 		<key>shelfAutomaticExclusions</key>
 		<array/>
 		<key>shelfClearOnClose</key>
@@ -1645,7 +1649,7 @@
 		<key>windowLayoutIgnoredApps</key>
 		<array/>
 		<key>windowLayoutMarginPercent</key>
-		<real>5</real>
+		<real>4</real>
 		<key>windowLayoutScreenGap</key>
 		<integer>0</integer>
 		<key>windowLayoutShortcutBottom</key>
@@ -1675,7 +1679,7 @@
 		<key>windowLayoutShortcutCenterTwoThirds</key>
 		<string>none</string>
 		<key>windowLayoutShortcutFullScreen</key>
-		<string>none</string>
+		<string>control+option:3</string>
 		<key>windowLayoutShortcutLeft</key>
 		<string>control+option:123</string>
 		<key>windowLayoutShortcutLeftMiddleQuarter</key>
@@ -1689,9 +1693,9 @@
 		<key>windowLayoutShortcutLowerMiddleQuarter</key>
 		<string>none</string>
 		<key>windowLayoutShortcutMarginMaximize</key>
-		<string>control+option:36</string>
+		<string>control+option:30</string>
 		<key>windowLayoutShortcutMaximize</key>
-		<string>control+option:3</string>
+		<string>control+option:36</string>
 		<key>windowLayoutShortcutMiddleThird</key>
 		<string>none</string>
 		<key>windowLayoutShortcutNextDisplay</key>
