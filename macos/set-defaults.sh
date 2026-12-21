@@ -202,9 +202,9 @@ sudo defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -boo
 [ -f /etc/pam.d/sudo_local ] || \
   sed 's/^#auth/auth/' /etc/pam.d/sudo_local.template | sudo tee /etc/pam.d/sudo_local >/dev/null
 
-# Automatically lock the login keychain when system sleeps (-l). Without -l
-# this command clears lock-on-sleep instead of setting it.
-security set-keychain-settings -l ~/Library/Keychains/login.keychain-db
+# Keep the login keychain unlocked across sleep and idle (no -l, no -t).
+# With -l, every unlock re-prompts for the keychain password (claude, gh, bitwarden).
+security set-keychain-settings ~/Library/Keychains/login.keychain-db
 
 # Destroy FileVault key when going into standby mode, forcing a re-auth.
 # Source: https://web.archive.org/web/20160114141929/http://training.apple.com/pdf/WP_FileVault2.pdf
