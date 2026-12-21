@@ -9,8 +9,6 @@
         amend   = commit --amend -C HEAD
         # track origin/<current branch>
         track   = !git branch --set-upstream-to origin/$(git branch --show-current)
-        wtf     = !$ZSH/bin/git-wtf
-        rank-contributors = !$ZSH/bin/git-rank-contributors
         count   = !git shortlog -sn
 [color]
         diff = auto
@@ -40,6 +38,8 @@
         # so commits others pushed (e.g. merged PRs) are never overwritten.
         useForceIfIncludes = true
 [credential]
+	# Empty value clears the helper Apple's system gitconfig adds, so it runs once.
+	helper =
 	helper = osxkeychain
 [pull]
 	rebase = true

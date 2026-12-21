@@ -1,2 +1,2 @@
-export GOPATH=$PROJECTS/go
-export PATH="$GOPATH/bin:$PATH"
+# `go install` puts binaries in ~/go/bin (Go modules; no GOPATH needed).
+export PATH="$HOME/go/bin:$PATH"

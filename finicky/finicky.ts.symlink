@@ -41,24 +41,13 @@ const trackingRewrite: UrlRewriteRule = {
   // Remove all marketing/tracking information from urls
   match: finicky.matchHostnames([/amazon\.(es|com)/]),
   url(url) {
-    const removeKeysStartingWith = ['utm_', 'uta_']; // Remove all query parameters beginning with these strings
-    const removeKeys = ['fblid', 'gclid']; // Remove all query parameters matching these keys
-
-    const search = url.search
-      .split('&')
-      .map((parameter) => parameter.split('='))
-      .filter(
-        ([key]) =>
-          !removeKeysStartingWith.some((startingWith) =>
-            key.startsWith(startingWith),
-          ),
-      )
-      .filter(([key]) => !removeKeys.some((removeKey) => key === removeKey));
-
-    return {
-      ...url,
-      search: search.map((parameter) => parameter.join('=')).join('&'),
-    };
+    // Copy the keys first: deleting while iterating searchParams skips entries.
+    for (const key of [...url.searchParams.keys()]) {
+      if (/^(utm_|uta_)/.test(key) || key === 'fbclid' || key === 'gclid') {
+        url.searchParams.delete(key);
+      }
+    }
+    return url;
   },
 };
 

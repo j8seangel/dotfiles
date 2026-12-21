@@ -9,38 +9,26 @@ else
   git="/usr/bin/git"
 fi
 
-git_branch() {
-  echo $($git symbolic-ref HEAD 2>/dev/null | awk -F/ {'print $NF'})
-}
-
-git_dirty() {
-  # One `git status` call: it fails outside a repo, and its output tells clean from dirty.
-  local st color=green
-  st=$($git status --porcelain 2>/dev/null) || return
-  [[ -n $st ]] && color=red
-  echo "on %{$fg_bold[$color]%}$(git_prompt_info)%{$reset_color%}"
-}
-
-git_prompt_info () {
- ref=$($git symbolic-ref HEAD 2>/dev/null) || return
-# echo "(%{\e[0;33m%}${ref#refs/heads/}%{\e[0m%})"
- echo "${ref#refs/heads/}"
-}
-
-# This assumes that you always have an origin named `origin`, and that you only
-# care about one specific origin. If this is not the case, you might want to use
-# `$git cherry -v @{upstream}` instead.
-need_push () {
-  if [ $($git rev-parse --is-inside-work-tree 2>/dev/null) ]
+# One `git status` call per prompt gives the branch, the commits ahead of the
+# upstream and whether the tree is dirty. Prints nothing outside a repo.
+git_info() {
+  local line branch ahead=0 color=green
+  local -a lines
+  lines=("${(@f)$($git status --porcelain=v2 --branch 2>/dev/null)}") || return
+  for line in $lines; do
+    case $line in
+      '# branch.head '*) branch=${line#\# branch.head } ;;
+      '# branch.ab +'*) ahead=${${line#\# branch.ab +}%% *} ;;
+      ''|'#'*) ;;
+      *) color=red ;;
+    esac
+  done
+  echo -n "on %{$fg_bold[$color]%}$branch%{$reset_color%}"
+  if (( ahead ))
   then
-    number=$($git cherry -v origin/$(git symbolic-ref --short HEAD) 2>/dev/null | wc -l | bc)
-
-    if [[ $number == 0 ]]
-    then
-      echo " "
-    else
-      echo " with %{$fg_bold[magenta]%}$number unpushed%{$reset_color%}"
-    fi
+    echo " with %{$fg_bold[magenta]%}$ahead unpushed%{$reset_color%}"
+  else
+    echo " "
   fi
 }
 
@@ -48,12 +36,7 @@ directory_name() {
   echo "%{$fg_bold[cyan]%}%1/%\/%{$reset_color%}"
 }
 
-export PROMPT=$'\n$(directory_name) $(git_dirty)$(need_push)\n› '
-set_prompt () {
-  export RPROMPT="%{$fg_bold[cyan]%}%{$reset_color%}"
-}
-
+export PROMPT=$'\n$(directory_name) $(git_info)\n› '
 precmd() {
   title "zsh" "%m" "%55<...<%~"
-  set_prompt
 }

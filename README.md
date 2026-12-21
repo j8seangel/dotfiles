@@ -73,7 +73,7 @@ authenticated encryption). It is as safe as the password.
 5. Apply macOS defaults (`macos/set-defaults.sh`), including the Dock items
    (set with `dockutil`). The Dock is rebuilt on every run.
 
-`dot -e` opens the dotfiles in `$EDITOR`.
+`dot -e` opens the dotfiles in VS Code.
 
 ## topics
 

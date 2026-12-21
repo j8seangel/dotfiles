@@ -32,18 +32,15 @@ setup_gitconfig () {
   then
     info 'setup gitconfig'
 
-    git_credential='cache'
-    if [ "$(uname -s)" == "Darwin" ]
-    then
-      git_credential='osxkeychain'
-    fi
-
     user ' - What is your github author name?'
     read -e git_authorname
     user ' - What is your github author email?'
     read -e git_authoremail
 
-    sed -e "s/AUTHORNAME/$git_authorname/g" -e "s/AUTHOREMAIL/$git_authoremail/g" -e "s/GIT_CREDENTIAL_HELPER/$git_credential/g" git/gitconfig.local.symlink.example > git/gitconfig.local.symlink
+    # git config quotes the values, so names with / or & are safe.
+    # The credential helper is in git/gitconfig.symlink.
+    git config -f git/gitconfig.local.symlink user.name "$git_authorname"
+    git config -f git/gitconfig.local.symlink user.email "$git_authoremail"
 
     success 'gitconfig'
   fi

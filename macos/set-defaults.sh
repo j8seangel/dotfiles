@@ -55,18 +55,6 @@
     dockutil --add "$HOME/Downloads" --view fan --display stack --sort dateadded --no-restart >/dev/null
   fi
 
-# Trackpad:
-  # Silent clicking
-  # defaults write com.apple.AppleMultitouchTrackpad ActuationStrength -int 0
-  # Force Click and haptic feedback disable
-  # defaults write NSGlobalDomain com.apple.trackpad.forceClick -bool false
-  # defaults write com.apple.AppleMultitouchTrackpad ForceSuppressed -bool true
-  # defaults write com.apple.AppleMultitouchTrackpad ActuateDetents -bool false
-
-# Save screenshots to ~/Screenshots
-  # mkdir -p "${HOME}/Screenshots"
-  # defaults write com.apple.screencapture location -string "${HOME}/Screenshots"
-
 # Menu bar: show battery percentage
   defaults -currentHost write com.apple.controlcenter BatteryShowPercentage -bool true
 
@@ -94,11 +82,6 @@
 # Bottom right screen corner → Desktop
   defaults write com.apple.dock wvous-br-corner -int 4
   defaults write com.apple.dock wvous-br-modifier -int 0
-
-# Make it inmutable
-# defaults write com.apple.Dock position-immutable -bool true; killall Dock
-# defaults write com.apple.Dock size-immutable -bool true; killall Dock
-# defaults write com.apple.Dock contents-immutable -bool true; killall Dock
 
 
 ###############################################################################
@@ -167,33 +150,6 @@ sudo $FW --setglobalstate on
 # Enable firewall stealth mode (no response to ICMP / ping requests)
 sudo $FW --setstealthmode on
 
-# Do not automatically allow signed software to receive incoming connections
-#sudo $FW --setallowsigned off
-
-# Keep system.log for 90 days
-#sudo perl -p -i -e 's/rotate=seq compress file_max=5M all_max=50M/rotate=utc compress file_max=5M ttl=90/g' "/etc/asl.conf"
-
-# Disable wifi captive portal
-#sudo defaults write /Library/Preferences/SystemConfiguration/com.apple.captive.control Active -bool false
-
-# Disable remote apple events
-# sudo systemsetup -setremoteappleevents off
-
-# Disable remote login
-# sudo systemsetup -setremotelogin off
-
-# Disable wake-on LAN
-# sudo systemsetup -setwakeonnetworkaccess off
-
-# Disable file-sharing via SMB
-# sudo launchctl disable system/com.apple.smbd
-
-# Display login window as name and password
-#sudo defaults write /Library/Preferences/com.apple.loginwindow SHOWFULLNAME -bool true
-
-# Do not show password hints
-#sudo defaults write /Library/Preferences/com.apple.loginwindow RetriesUntilHint -int 0
-
 # Disable guest account login
 sudo defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -bool false
 
@@ -206,35 +162,13 @@ sudo defaults write /Library/Preferences/com.apple.loginwindow GuestEnabled -boo
 # With -l, every unlock re-prompts for the keychain password (claude, gh, bitwarden).
 security set-keychain-settings ~/Library/Keychains/login.keychain-db
 
-# Destroy FileVault key when going into standby mode, forcing a re-auth.
-# Source: https://web.archive.org/web/20160114141929/http://training.apple.com/pdf/WP_FileVault2.pdf
-#sudo pmset destroyfvkeyonstandby 1
 
-# Disable Bonjour multicast advertisements
-#sudo defaults write /Library/Preferences/com.apple.mDNSResponder.plist NoMulticastAdvertisements -bool true
-
-# Disable the crash reporter
-#defaults write com.apple.CrashReporter DialogType -string "none"
-
-# Log installation events for a year
-#sudo perl -p -i -e 's/rotate=seq compress file_max=50M all_max=150M/rotate=utc compress file_max=50M ttl=365/g' "/etc/asl/com.apple.install"
-
-
-
-################################################
-# Standard System Changes                      #
-################################################
-# Save to disk (not to iCloud) by default
-# defaults write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
 
 # Always open documents/windows as tabs (e.g. VS Code Open Folder → new tab)
 defaults write NSGlobalDomain AppleWindowTabbingMode -string always
 
 # Automatically quit printer app once the print jobs complete
 defaults write com.apple.print.PrintingPrefs "Quit When Finished" -bool true
-
-# Disable automatic termination of inactive apps
-# defaults write NSGlobalDomain NSDisableAutomaticTermination -bool true
 
 # Check for software updates automatically (user-domain SoftwareUpdate keys are ignored)
 sudo defaults write /Library/Preferences/com.apple.SoftwareUpdate AutomaticCheckEnabled -bool true
@@ -250,29 +184,8 @@ defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad Clicking -bool
 defaults -currentHost write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 defaults write NSGlobalDomain com.apple.mouse.tapBehavior -int 1
 
-# Trackpad: map bottom right corner to right-click
-# defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadCornerSecondaryClick -int 2
-# defaults write com.apple.driver.AppleBluetoothMultitouch.trackpad TrackpadRightClick -bool true
-# defaults -currentHost write NSGlobalDomain com.apple.trackpad.trackpadCornerClickBehavior -int 1
-# defaults -currentHost write NSGlobalDomain com.apple.trackpad.enableSecondaryClick -bool true
-
-# Disable 'natural' (Lion-style) scrolling
-# defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
-
-# Enable full keyboard access for all controls (e.g. enable Tab in modal dialogs)
-# defaults write NSGlobalDomain AppleKeyboardUIMode -int 3
-
-# Use scroll gesture with the Ctrl (^) modifier key to zoom
-# defaults write com.apple.universalaccess closeViewScrollWheelToggle -bool true
-# defaults write com.apple.universalaccess HIDScrollZoomModifierMask -int 262144
-# Follow the keyboard focus while zoomed in
-# defaults write com.apple.universalaccess closeViewZoomFollowsFocus -bool true
-
 # Disable press-and-hold for keys in favor of key repeat
 defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
-
-# Disable auto-correct
-# defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
 
 
 
@@ -305,40 +218,9 @@ defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 # Show the ~/Library folder
 chflags nohidden ~/Library
 
-# allow quitting via ⌘ + Q; doing so will also hide desktop icons
-# defaults write com.apple.finder QuitMenuItem -bool true
-
 ###############################################################################
 # Energy saving                                                               #
 ###############################################################################
-
-# Restart automatically if the computer freezes
-# sudo systemsetup -setrestartfreeze on
-
-# Sleep the display after 15 minutes
-# sudo pmset -a displaysleep 15
-
-# Disable machine sleep while charging
-# sudo pmset -c sleep 0
-
-# Set machine sleep to 5 minutes on battery
-# sudo pmset -b sleep 5
-
-# Never go into computer sleep mode
-# sudo systemsetup -setcomputersleep Off > /dev/null
-
-# Hibernation mode
-# 0: Disable hibernation (speeds up entering sleep mode)
-# 3: Copy RAM to disk so the system state can still be restored in case of a
-#    power failure.
-# sudo pmset -a hibernatemode 0
-
-# Remove the sleep image file to save disk space
-# sudo rm /private/var/vm/sleepimage
-# Create a zero-byte file instead…
-# sudo touch /private/var/vm/sleepimage
-# …and make sure it can’t be rewritten
-# sudo chflags uchg /private/var/vm/sleepimage
 
 
 ###############################################################################
@@ -352,19 +234,6 @@ defaults write com.apple.TimeMachine DoNotOfferNewDisksForBackup -bool true
 ###############################################################################
 # Activity Monitor                                                            #
 ###############################################################################
-
-# Show the main window when launching Activity Monitor
-# defaults write com.apple.ActivityMonitor OpenMainWindow -bool true
-
-# Visualize CPU usage in the Activity Monitor Dock icon
-# defaults write com.apple.ActivityMonitor IconType -int 5
-
-# Show all processes in Activity Monitor
-# defaults write com.apple.ActivityMonitor ShowCategory -int 100
-
-# Sort Activity Monitor results by CPU usage
-# defaults write com.apple.ActivityMonitor SortColumn -string "CPUUsage"
-# defaults write com.apple.ActivityMonitor SortDirection -int 0
 
 
 
