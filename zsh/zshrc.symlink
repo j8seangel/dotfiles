@@ -65,3 +65,12 @@ esac
 # drop duplicate PATH entries (nested shells would otherwise repeat them)
 typeset -U path
 path=($path)
+
+# >>> claude-multiprofile >>>
+# Managed by claude-multiprofile. Edits inside this block may be overwritten.
+# Run `claude-multiprofile list` to see what's configured.
+# updated 2026-12-21T23:39:06.560Z
+
+alias claude-personal='CLAUDE_CONFIG_DIR="/Users/joseangel/.claude-personal" claude'
+
+# <<< claude-multiprofile <<<
