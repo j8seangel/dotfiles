@@ -24,7 +24,7 @@ const gfwHandler: BrowserHandler = {
       'cloud.nx.app',
     ].some((host) => url.host.includes(host));
   },
-  browser: 'Google Chrome',
+  browser: { name: 'Google Chrome', profile: 'Default' },
 };
 
 const devHandler: BrowserHandler = {
