@@ -13,6 +13,11 @@
   # Long: 120 (1800 ms)
   # Short: 15 (225 ms)
   defaults write NSGlobalDomain InitialKeyRepeat -int 25
+  # "Move focus to next window" = ⌘º (Spanish layout; keycode 10, 1048576 = ⌘)
+  defaults write com.apple.symbolichotkeys AppleSymbolicHotKeys -dict-add 27 \
+    "<dict><key>enabled</key><true/><key>value</key><dict><key>parameters</key><array><integer>65535</integer><integer>10</integer><integer>1048576</integer></array><key>type</key><string>standard</string></dict></dict>"
+  # Apply hotkey changes without logout
+  /System/Library/PrivateFrameworks/SystemAdministration.framework/Resources/activateSettings -u 2>/dev/null || true
 
 # Icon size of Dock items
   defaults write com.apple.dock tilesize -int 30
@@ -221,6 +226,9 @@ security set-keychain-settings -l ~/Library/Keychains/login.keychain-db
 ################################################
 # Save to disk (not to iCloud) by default
 # defaults write NSGlobalDomain NSDocumentSaveNewDocumentsToCloud -bool false
+
+# Always open documents/windows as tabs (e.g. VS Code Open Folder → new tab)
+defaults write NSGlobalDomain AppleWindowTabbingMode -string always
 
 # Automatically quit printer app once the print jobs complete
 defaults write com.apple.print.PrintingPrefs "Quit When Finished" -bool true

@@ -13,6 +13,9 @@ jobs:
       - name: shellcheck
         run: shellcheck -S error $(grep -l '^#!.*sh$' bin/* script/* */*.sh)
 
+      - name: secrets-backup self-check
+        run: script/test
+
       - name: zsh syntax
         run: |
           sudo apt-get install -y zsh

@@ -6,7 +6,11 @@
 # when fnm has no default version yet (the first install becomes the default).
 # Not --latest: fnm 1.39 resolves it to a v27 alpha.
 
-command -v fnm >/dev/null 2>&1 || exit 0
+if ! command -v fnm >/dev/null 2>&1
+then
+  echo "  fnm not found; run homebrew/install.sh first." >&2
+  exit 1
+fi
 
 if ! fnm default >/dev/null 2>&1
 then

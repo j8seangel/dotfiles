@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+#
+# Self-check for bin/secrets-backup --list in a fake $HOME. Run locally or in CI.
+# Covers the pipefail bug: a project without secrets or an unreadable folder
+# used to make the script exit 1 silently.
+
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd -P)"
+fake=$(mktemp -d)
+trap 'chmod -R u+rwx "$fake"; rm -rf "$fake"' EXIT
+
+mkdir -p "$fake/.dotfiles" "$fake/.ssh" "$fake/Workspace/p" "$fake/Workspace/empty" "$fake/Workspace/locked"
+git -C "$fake/.dotfiles" init -q
+git -C "$fake/Workspace/p" init -q
+git -C "$fake/Workspace/empty" init -q
+echo k > "$fake/.ssh/id_test"
+echo 'A=1' > "$fake/Workspace/p/.env"
+chmod 000 "$fake/Workspace/locked"
+
+out=$(HOME="$fake" "$root/bin/secrets-backup" --list) || { echo "FAIL: secrets-backup --list exited $?" >&2; exit 1; }
+
+for want in .ssh Workspace/p/.env; do
+  grep -qx "$want" <<<"$out" || { echo "FAIL: '$want' missing from list:" >&2; echo "$out" >&2; exit 1; }
+done
+
+echo "ok: secrets-backup --list"

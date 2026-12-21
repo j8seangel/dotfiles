@@ -25,11 +25,10 @@ JuliusBrussee/caveman caveman@caveman
 DietrichGebert/ponytail ponytail@ponytail
 EOF
 
-# caveman CLI is a global npm package, so it needs fnm's node.
-# script/install runs ai/ before node/, so make sure node exists first.
-"$(dirname "$0")/../node/install.sh"
+# caveman CLI is a global npm package, so it needs fnm's node (node/install.sh runs first).
 command -v fnm >/dev/null 2>&1 && eval "$(fnm env --shell bash)"
-if command -v npm >/dev/null 2>&1 && ! command -v caveman >/dev/null 2>&1
+# Ask fnm's npm, not PATH: a caveman from another node (e.g. Homebrew's) must not count.
+if command -v npm >/dev/null 2>&1 && ! npm ls -g @caveman-ai/cli >/dev/null 2>&1
 then
   echo "  Installing caveman CLI."
   npm install -g @caveman-ai/cli

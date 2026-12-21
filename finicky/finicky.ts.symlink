@@ -71,7 +71,7 @@ const mediumRewrite: UrlRewriteRule = {
 const config: FinickyConfig = {
   defaultBrowser: 'Safari',
   options: {
-    // hideIcon: false,
+    hideIcon: true,
     checkForUpdates: false,
   },
   handlers: [gfwHandler, devHandler, spotifyHandler],
