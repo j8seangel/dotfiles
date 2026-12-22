@@ -97,6 +97,8 @@ cask "whatsapp"
 #################
 # Fast Node.js version manager
 brew "fnm"
+# Monospaced font with ligatures (used by the VS Code settings)
+cask "font-fira-code"
 # Fast, disk space efficient package manager
 brew "pnpm"
 # Run Python CLIs in isolated environments
